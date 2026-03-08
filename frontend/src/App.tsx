@@ -17,7 +17,7 @@ function App() {
   // WebSocket connection
   useEffect(() => {
 
-    const ws = new WebSocket("http://localhost:8080");
+    const ws = new WebSocket("https://room-based-chat-backend-1.onrender.com");
 
     ws.onopen = () => {
       setSocketReady(true);
@@ -284,5 +284,6 @@ function App() {
   );
 
 }
+
 
 export default App;
