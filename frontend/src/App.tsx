@@ -12,9 +12,7 @@ function App() {
 
   const wsRef = useRef<WebSocket | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const bottomRef = useRef<HTMLDivElement | null>(null);
 
-  // WebSocket connection
   useEffect(() => {
 
     const ws = new WebSocket("https://room-based-chat-backend-1.onrender.com");
@@ -57,12 +55,7 @@ function App() {
 
   }, []);
 
-  // Scroll to bottom
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
-
-  // Refresh alert
+  // refresh alert
   useEffect(() => {
 
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -105,10 +98,7 @@ function App() {
 
     wsRef.current?.send(JSON.stringify({
       type: "join_room",
-      payload: {
-        username,
-        roomId
-      }
+      payload: { username, roomId }
     }));
 
   }
@@ -128,16 +118,15 @@ function App() {
 
   }
 
-  // Join screen
   if (!connected) {
 
     return (
 
-      <div className="h-screen flex items-center justify-center bg-black text-white font-mono">
+      <div className="min-h-screen flex items-center justify-center bg-black text-white font-mono p-4">
 
-        <div className="bg-zinc-900 p-8 rounded-lg w-full max-w-md space-y-4">
+        <div className="bg-zinc-900 p-6 rounded-lg w-full max-w-md space-y-4">
 
-          <h1 className="text-xl text-center">
+          <h1 className="text-lg text-center">
             Chat Room
           </h1>
 
@@ -164,7 +153,7 @@ function App() {
             <button
               disabled={!socketReady}
               onClick={createRoom}
-              className="flex-1 bg-purple-600 p-3 rounded hover:bg-purple-700"
+              className="flex-1 bg-purple-600 p-3 rounded"
             >
               Create
             </button>
@@ -172,7 +161,7 @@ function App() {
             <button
               disabled={!socketReady}
               onClick={joinRoom}
-              className="flex-1 bg-green-600 p-3 rounded hover:bg-green-700"
+              className="flex-1 bg-green-600 p-3 rounded"
             >
               Join
             </button>
@@ -186,32 +175,24 @@ function App() {
     );
   }
 
-  // Chat screen
   return (
 
     <div className="h-screen flex flex-col bg-black text-white font-mono">
 
       {/* Header */}
 
-      <div className="p-4 bg-zinc-900 flex justify-between">
+      <div className="p-3 bg-zinc-900 flex justify-between text-sm">
 
         <span>Room: {roomId}</span>
-
         <span>{myUsername}</span>
 
       </div>
 
-      {error && (
-        <div className="bg-red-500 text-center p-2">
-          {error}
-        </div>
-      )}
-
       {/* Messages */}
 
-      <div className="flex-1 overflow-y-auto p-6 space-y-4">
+      <div className="flex-1 overflow-y-auto flex flex-col-reverse p-4 gap-4">
 
-        {messages.map((msg, i) => {
+        {messages.slice().reverse().map((msg, i) => {
 
           const isMe = msg.username === myUsername;
           const firstLetter = msg.username.charAt(0).toUpperCase();
@@ -223,7 +204,7 @@ function App() {
               className={`flex ${isMe ? "justify-end" : "justify-start"}`}
             >
 
-              <div className="flex items-end gap-2 max-w-md">
+              <div className="flex items-end gap-2 max-w-[80%]">
 
                 {!isMe && (
                   <div className="w-8 h-8 rounded-full bg-zinc-700 flex items-center justify-center text-sm">
@@ -232,7 +213,7 @@ function App() {
                 )}
 
                 <div
-                  className={`px-4 py-2 rounded-xl break-words ${
+                  className={`px-4 py-2 rounded-xl break-words text-sm ${
                     isMe ? "bg-purple-600" : "bg-zinc-700"
                   }`}
                 >
@@ -253,18 +234,16 @@ function App() {
 
         })}
 
-        <div ref={bottomRef}></div>
-
       </div>
 
       {/* Input */}
 
-      <div className="p-4 bg-zinc-900 flex gap-3">
+      <div className="p-3 bg-zinc-900 flex gap-2">
 
         <input
           ref={inputRef}
-          placeholder="Type a message..."
-          className="flex-1 p-3 rounded bg-zinc-800 outline-none"
+          placeholder="Type message..."
+          className="flex-1 p-2 rounded bg-zinc-800 outline-none text-sm"
           onKeyDown={(e) => {
             if (e.key === "Enter") sendMessage();
           }}
@@ -272,7 +251,7 @@ function App() {
 
         <button
           onClick={sendMessage}
-          className="bg-purple-600 px-6 rounded hover:bg-purple-700"
+          className="bg-purple-600 px-4 rounded text-sm"
         >
           Send
         </button>
@@ -284,6 +263,5 @@ function App() {
   );
 
 }
-
 
 export default App;
